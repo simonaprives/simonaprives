@@ -424,16 +424,10 @@
       '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none">' +
       '<path d="M9 4H4v5M15 4h5v5M20 15v5h-5M4 15v5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
       "</svg>";
-    var article = carousel.closest("article");
-    var heading = article && article.querySelector("h1");
-    if (heading) {
-      var row = document.createElement("div");
-      row.className = "present-heading";
-      heading.before(row);
-      row.append(heading, button);
-    } else {
-      carousel.insertAdjacentElement("beforebegin", button);
-    }
+    var frame = document.createElement("div");
+    frame.className = "present-frame";
+    carousel.before(frame);
+    frame.append(carousel, button);
     button.addEventListener("click", function () {
       open(carousel);
     });
