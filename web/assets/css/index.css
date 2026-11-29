@@ -924,24 +924,38 @@
     position: absolute;
     inset: 0;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
     place-items: center;
     overflow: hidden;
     container-type: size;
+    touch-action: none;
   }
 
   .present__stage img {
-    max-width: 100%;
-    max-height: 100%;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: auto;
     object-fit: contain;
   }
 
   .present__slide {
+    position: relative;
     grid-area: 1 / 1;
     display: grid;
     place-items: center;
     width: 100%;
     height: 100%;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
     transition: transform 0.45s ease;
+  }
+
+  .present__slide.is-dragging {
+    transition: none;
   }
 
   .present__stage iframe {
@@ -962,6 +976,12 @@
     background: none;
     border: 0;
     cursor: pointer;
+    opacity: 0.72;
+    transition: opacity 0.2s ease;
+  }
+
+  .present__nav:is(:hover, :focus-visible) {
+    opacity: 1;
   }
 
   .present__nav img {
@@ -979,8 +999,26 @@
   }
 
   @media (width < 768px) {
+    .present__nav,
+    .present__nav img {
+      inline-size: 3.5rem;
+      block-size: 3.5rem;
+    }
+
     .present__nav {
-      display: none;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .present.is-controls .present__nav {
+      opacity: 0.72;
+      pointer-events: auto;
+    }
+
+    .present__nav:is(:hover, :focus-visible) {
+      opacity: 1;
+      pointer-events: auto;
     }
   }
 
@@ -1013,12 +1051,21 @@
     padding: 0.75rem 1rem;
     background: rgb(0 0 0 / 0.72);
     opacity: 0;
+    pointer-events: none;
     transition: opacity 0.2s ease;
   }
 
+  .present.is-controls .present__controls,
   .present__edge:hover .present__controls,
   .present__edge:focus-within .present__controls {
     opacity: 1;
+    pointer-events: auto;
+  }
+
+  @media (width < 768px) {
+    .present__controls {
+      padding-inline-end: 4.5rem;
+    }
   }
 
   .present__controls label {

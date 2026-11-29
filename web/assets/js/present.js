@@ -9,6 +9,8 @@
   var index = 0;
   var timer = 0;
   var token = 0;
+  var motion = 0;
+  var settleTimer = 0;
   var mutedFallback = false;
   var playbackToken = 0;
 
@@ -143,26 +145,10 @@
     frame.contentWindow.postMessage(message, "https://player.vimeo.com");
   }
 
-  function showSlide(direction) {
-    clearTimer();
-    token += 1;
-    videoLabel.hidden = true;
-    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!slides.length) {
-      stage.replaceChildren();
-      var empty = document.createElement("p");
-      empty.className = "present__empty";
-      empty.textContent = "Nothing to show";
-      stage.appendChild(empty);
-      return;
-    }
-    index = (index + slides.length) % slides.length;
-    var slide = slides[index];
+  function buildPane(slide) {
     var pane = document.createElement("div");
     pane.className = "present__slide present__slide--current";
     if (slide.type === "video") {
-      videoLabel.hidden = false;
-      videoSelect.value = videoMode(slide.vimeoId);
       var frame = document.createElement("iframe");
       frame.src =
         "https://player.vimeo.com/video/" +
@@ -176,30 +162,93 @@
       var img = document.createElement("img");
       img.alt = slide.label || "";
       img.src = slide.src;
+      img.draggable = false;
       pane.appendChild(img);
-      if (readSettings().advance === "auto") {
-        timer = window.setTimeout(function () {
-          go(1);
-        }, dwellMs());
-      }
     }
-    var outgoing = stage.querySelector(".present__slide");
+    return pane;
+  }
+
+  function scheduleAuto() {
+    clearTimer();
+    var slide = slides[index];
+    videoLabel.hidden = !slide || slide.type !== "video";
+    if (slide && slide.type === "video") {
+      videoSelect.value = videoMode(slide.vimeoId);
+      return;
+    }
+    if (slide && readSettings().advance === "auto") {
+      timer = window.setTimeout(function () {
+        go(1);
+      }, dwellMs());
+    }
+  }
+
+  function dropStraySlides(keep) {
+    Array.prototype.forEach.call(stage.querySelectorAll(".present__slide"), function (slide) {
+      if (slide !== keep) slide.remove();
+    });
+  }
+
+  function cancelDrag() {
+    if (!drag) return;
+    var incoming = drag.incoming;
+    drag = null;
+    if (incoming && incoming.parentNode) incoming.remove();
+  }
+
+  function finishMotion(generation, keeper, delay) {
+    if (settleTimer) window.clearTimeout(settleTimer);
+    settleTimer = window.setTimeout(function () {
+      if (generation !== motion) return;
+      dropStraySlides(keeper);
+      if (keeper && keeper.parentNode === stage) {
+        keeper.style.transform = "";
+        keeper.style.transition = "";
+      }
+    }, delay);
+  }
+
+  function showSlide(direction) {
+    clearTimer();
+    cancelDrag();
+    motion += 1;
+    var generation = motion;
+    token += 1;
+    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!slides.length) {
+      stage.replaceChildren();
+      var empty = document.createElement("p");
+      empty.className = "present__empty";
+      empty.textContent = "Nothing to show";
+      stage.appendChild(empty);
+      videoLabel.hidden = true;
+      return;
+    }
+    index = (index + slides.length) % slides.length;
+    var pane = buildPane(slides[index]);
+    var outgoing = stage.querySelector(".present__slide--current") || stage.querySelector(".present__slide");
+    dropStraySlides(outgoing);
     if (!direction || reduce || !outgoing) {
       stage.replaceChildren(pane);
+      scheduleAuto();
       return;
     }
     outgoing.classList.remove("present__slide--current");
+    outgoing.style.transition = "none";
+    outgoing.style.transform = "translateX(0)";
+    if (outgoing.offsetWidth) outgoing.offsetWidth;
+    outgoing.style.transition = "";
     pane.style.transform = direction > 0 ? "translateX(100%)" : "translateX(-100%)";
     stage.appendChild(pane);
+    scheduleAuto();
     requestAnimationFrame(function () {
       requestAnimationFrame(function () {
+        if (generation !== motion) return;
         pane.style.transform = "translateX(0)";
         outgoing.style.transform = direction > 0 ? "translateX(-100%)" : "translateX(100%)";
       });
     });
-    window.setTimeout(function () {
-      if (outgoing.parentNode === stage) outgoing.remove();
-    }, 450);
+    finishMotion(generation, pane, 450);
   }
 
   function go(step) {
@@ -272,6 +321,7 @@
   function open(carousel) {
     host = carousel;
     mutedFallback = false;
+    dialog.classList.remove("is-controls");
     syncControls();
     lockPage();
     if (typeof dialog.showModal === "function") dialog.showModal();
@@ -293,6 +343,7 @@
     clearTimer();
     token += 1;
     stage.replaceChildren();
+    dialog.classList.remove("is-controls");
     unlockPage();
     if (document.fullscreenElement === dialog && document.exitFullscreen) {
       document.exitFullscreen().catch(function () {});
@@ -372,6 +423,160 @@
   });
   dialog.querySelector("[data-close]").addEventListener("click", close);
 
+  var drag = null;
+  var ignoreClick = false;
+
+  dialog.addEventListener("click", function (event) {
+    if (ignoreClick) {
+      ignoreClick = false;
+      return;
+    }
+    if (event.target.closest(".present__controls, .present__nav")) return;
+    dialog.classList.toggle("is-controls");
+  });
+
+  function placeDrag(dx) {
+    var width = stage.clientWidth || 1;
+    if (dx > width) dx = width;
+    if (dx < -width) dx = -width;
+    drag.dx = dx;
+    if (slides.length < 2) {
+      drag.current.style.transform = "translateX(" + dx * 0.35 + "px)";
+      return;
+    }
+    var step = dx < 0 ? 1 : dx > 0 ? -1 : drag.step;
+    if (step && step !== drag.step) {
+      if (drag.incoming) drag.incoming.remove();
+      drag.incoming = null;
+      drag.step = step;
+    }
+    if (step && !drag.incoming) {
+      var next = slides[(index + step + slides.length) % slides.length];
+      var pane = buildPane(next);
+      pane.classList.remove("present__slide--current");
+      pane.classList.add("is-dragging");
+      pane.style.transition = "none";
+      stage.appendChild(pane);
+      drag.incoming = pane;
+    }
+    drag.current.style.transform = "translateX(" + dx + "px)";
+    if (drag.incoming) {
+      var origin = drag.step > 0 ? width : -width;
+      drag.incoming.style.transform = "translateX(" + (origin + dx) + "px)";
+    }
+  }
+
+  function finishDrag(active, commit) {
+    var current = active.current;
+    var incoming = active.incoming;
+    var step = active.step;
+    var width = stage.clientWidth || 1;
+    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    motion += 1;
+    var generation = motion;
+    stage.classList.remove("is-dragging");
+    current.classList.remove("is-dragging");
+    if (incoming) incoming.classList.remove("is-dragging");
+    if (current.offsetWidth) current.offsetWidth;
+    var glide = reduce ? "none" : "transform 0.32s ease-out";
+    current.style.transition = glide;
+    if (incoming) incoming.style.transition = glide;
+    if (commit && incoming) {
+      current.classList.remove("present__slide--current");
+      current.style.transform = "translateX(" + (step > 0 ? -width : width) + "px)";
+      incoming.style.transform = "translateX(0px)";
+      index = (index + step + slides.length) % slides.length;
+      token += 1;
+      incoming.classList.add("present__slide--current");
+      scheduleAuto();
+      var frame = incoming.querySelector("iframe");
+      if (frame) post(frame, "play");
+      finishMotion(generation, incoming, reduce ? 0 : 320);
+      return;
+    }
+    current.style.transform = "translateX(0px)";
+    if (incoming) {
+      var origin = step > 0 ? width : -width;
+      incoming.style.transform = "translateX(" + origin + "px)";
+    }
+    scheduleAuto();
+    finishMotion(generation, current, reduce ? 0 : 320);
+  }
+
+  function endDrag(event) {
+    if (!drag || (event && event.pointerId !== drag.pointerId)) return;
+    var active = drag;
+    drag = null;
+    try {
+      dialog.releasePointerCapture(active.pointerId);
+    } catch (err) {}
+    if (active.moved) {
+      ignoreClick = true;
+      window.setTimeout(function () {
+        ignoreClick = false;
+      }, 400);
+    }
+    if (active.axis !== "x") return;
+    var width = stage.clientWidth || 1;
+    var sameWay = active.velocity * active.dx > 0;
+    var flicked = sameWay && Math.abs(active.velocity) > 0.45 && Math.abs(active.dx) > 24;
+    var commit = slides.length > 1 && active.incoming && (Math.abs(active.dx) > width * 0.22 || flicked);
+    finishDrag(active, commit);
+  }
+
+  dialog.addEventListener("pointerdown", function (event) {
+    if (!dialog.open || !event.isPrimary || drag) return;
+    if (event.pointerType === "mouse") return;
+    if (event.target.closest("button, a, input, select, label, iframe")) return;
+    var current = stage.querySelector(".present__slide--current") || stage.querySelector(".present__slide");
+    if (!current) return;
+    if (stage.querySelectorAll(".present__slide").length !== 1) dropStraySlides(current);
+    drag = {
+      pointerId: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+      dx: 0,
+      prevDx: 0,
+      prevTime: event.timeStamp,
+      velocity: 0,
+      axis: "",
+      moved: false,
+      step: 0,
+      current: current,
+      incoming: null
+    };
+    try {
+      dialog.setPointerCapture(event.pointerId);
+    } catch (err) {}
+  });
+
+  dialog.addEventListener("pointermove", function (event) {
+    if (!drag || event.pointerId !== drag.pointerId) return;
+    var dx = event.clientX - drag.x;
+    var dy = event.clientY - drag.y;
+    if (!drag.axis) {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      drag.axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+      if (drag.axis === "y") return;
+      clearTimer();
+      drag.current.classList.add("is-dragging");
+      drag.current.style.transition = "none";
+      stage.classList.add("is-dragging");
+    }
+    if (drag.axis !== "x") return;
+    if (event.cancelable) event.preventDefault();
+    drag.moved = true;
+    var now = event.timeStamp || Date.now();
+    var elapsed = now - drag.prevTime;
+    if (elapsed > 0) drag.velocity = (dx - drag.prevDx) / elapsed;
+    drag.prevDx = dx;
+    drag.prevTime = now;
+    placeDrag(dx);
+  }, { passive: false });
+
+  dialog.addEventListener("pointerup", endDrag);
+  dialog.addEventListener("pointercancel", endDrag);
+
   window.addEventListener("message", function (event) {
     if (event.origin !== "https://player.vimeo.com") return;
     var data = event.data;
@@ -383,18 +588,23 @@
       }
     }
     if (!data) return;
-    var frame = stage.querySelector(".present__slide--current iframe");
-    if (!frame || event.source !== frame.contentWindow) return;
-    var slide = slides[index];
-    if (!slide || slide.type !== "video") return;
+    var frames = stage.querySelectorAll("iframe");
+    var frame = null;
+    for (var i = 0; i < frames.length; i++) {
+      if (frames[i].contentWindow === event.source) frame = frames[i];
+    }
+    if (!frame) return;
+    var vimeo = (frame.src.match(/video\/(\d+)/) || [])[1];
+    if (!vimeo) return;
+    var active = frame.closest(".present__slide--current");
     if (data.event === "ready") {
       post(frame, "addEventListener", "finish");
       post(frame, "addEventListener", "ended");
       post(frame, "addEventListener", "play");
       post(frame, "addEventListener", "playProgress");
-      post(frame, "setLoop", videoMode(slide.vimeoId) === "loop");
-      if (mutedFallback) post(frame, "setMuted", true);
-      post(frame, "play");
+      post(frame, "setLoop", videoMode(vimeo) === "loop");
+      if (active && mutedFallback) post(frame, "setMuted", true);
+      if (active) post(frame, "play");
       window.setTimeout(function () {
         if (playbackToken === token) return;
         var current = stage.querySelector(".present__slide--current iframe");
@@ -406,7 +616,7 @@
     }
     if (data.event === "play" || data.event === "playProgress") playbackToken = token;
     if (data.event === "finish" || data.event === "ended") {
-      if (videoMode(slide.vimeoId) === "advance") go(1);
+      if (active && videoMode(vimeo) === "advance") go(1);
     }
     if (data.event === "error" && !mutedFallback) {
       mutedFallback = true;
