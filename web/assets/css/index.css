@@ -976,11 +976,17 @@
     background: none;
     border: 0;
     cursor: pointer;
-    opacity: 0.72;
+    opacity: 0;
+    pointer-events: none;
     transition: opacity 0.2s ease;
   }
 
-  .present__nav:is(:hover, :focus-visible) {
+  .present.is-controls .present__nav {
+    opacity: 0.72;
+    pointer-events: auto;
+  }
+
+  .present.is-controls .present__nav:is(:hover, :focus-visible) {
     opacity: 1;
   }
 
@@ -1003,22 +1009,6 @@
     .present__nav img {
       inline-size: 3.5rem;
       block-size: 3.5rem;
-    }
-
-    .present__nav {
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease;
-    }
-
-    .present.is-controls .present__nav {
-      opacity: 0.72;
-      pointer-events: auto;
-    }
-
-    .present__nav:is(:hover, :focus-visible) {
-      opacity: 1;
-      pointer-events: auto;
     }
   }
 
