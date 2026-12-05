@@ -25,7 +25,6 @@ templateClass: tmpl-exhibit
     {% if exhibit.location %}{{ exhibit.location }}{% endif %}
     {% if exhibit.description %} | {{ exhibit.description }} {% endif %}
     {% if exhibit.photoCredit %} | Photography: {{ exhibit.photoCredit }}{% endif %}
-    {% if exhibit.relatedInMotion and exhibit.relatedInMotion.slug %} | Video link: <a href="/in-motion/{{ exhibit.relatedInMotion.slug }}/">{{ exhibit.relatedInMotion.title }}</a>{% endif %}
   </p>
   {% endif %}
 

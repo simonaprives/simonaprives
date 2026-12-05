@@ -10,30 +10,58 @@ permalink: on-paper/index.html
 ---
 
 <article>
-  <h1>{{ onPaper.title }}</h1>
+  <h1>On Paper</h1>
 
-  {# {% if onPaper.description %}
-    <p>{{ onPaper.description }}</p>
-  {% endif %} #}
-
-  {% if onPaper.images1 %}
-    <section class="carousel carousel--scroll-buttons carousel--scroll-markers" data-present-id="on-paper">
-      {% for artwork in onPaper.images1 %}
-        <figure class="carousel__slide" data-label="Slide {{ loop.index }}">
-          {% if artwork.mainImage and artwork.mainImage.asset %}
-            {% set imageUrl = metadata.imageUrl(artwork.mainImage, 1200) %}
-            {% set presentUrl = metadata.imageUrl(artwork.mainImage, 2400) %}
-            <img src="{{ imageUrl }}" {% if presentUrl %}data-present-src="{{ presentUrl }}"{% endif %} alt="{{ artwork.title or onPaper.title }}">
-            {% if artwork.title or artwork.dimensions or artwork.description %}
-              <figcaption>
-                {% if artwork.title %}<strong>{{ artwork.title }}</strong>{% endif %}
-                {% if artwork.dimensions %} | {{ artwork.dimensions }}{% endif %}
-                {% if artwork.description %} | {{ artwork.description }}{% endif %}
-              </figcaption>
-            {% endif %}
+  {% if onPaper.length > 0 %}
+    <section class="carousel carousel--scroll-buttons carousel--scroll-markers">
+      {% for paper in onPaper %}
+        <figure class="carousel__slide" data-label="{{ paper.title }}">
+          {% if paper.previewImageUrl %}
+            <a href="/on-paper/{{ paper.slug }}/">
+              <img
+                class="vt-thumb"
+                src="{{ paper.fullImageUrl or paper.previewImageUrl }}"
+                data-preview-src="{{ paper.previewImageUrl }}"
+                {% if paper.presentImageUrl %}data-present-src="{{ paper.presentImageUrl }}"{% endif %}
+                {% if paper.fullImageUrl %}data-full-src="{{ paper.fullImageUrl }}"{% endif %}
+                data-vt-name="on-paper-{{ paper.slug }}"
+                data-vt-role="carousel"
+                alt="{{ paper.title }}"
+                {% if paper.imageWidth and paper.imageHeight %}width="{{ paper.imageWidth }}" height="{{ paper.imageHeight }}"{% endif %}
+              >
+            </a>
+          {% elif paper.images1[0] and paper.images1[0].mainImage and paper.images1[0].mainImage.asset %}
+            {% set imageUrl = metadata.imageUrl(paper.images1[0].mainImage, 1200) %}
+            {% set presentUrl = metadata.imageUrl(paper.images1[0].mainImage, 2400) %}
+            <img src="{{ imageUrl }}" {% if presentUrl %}data-present-src="{{ presentUrl }}"{% endif %} alt="{{ paper.images1[0].title or paper.title }}">
           {% endif %}
+          <figcaption>
+            <a href="/on-paper/{{ paper.slug }}/">{{ paper.title }}</a>
+          </figcaption>
         </figure>
       {% endfor %}
     </section>
+  {% endif %}
+</article>
+
+<article>
+  <h2>All On Paper</h2>
+  {% if onPaper.length > 0 %}
+    <ul class="exhibits-grid">
+      {% for paper in onPaper %}
+        <li>
+          <div>
+            {% if paper.previewImageUrl %}
+              <a href="/on-paper/{{ paper.slug }}/">
+                <img class="vt-thumb" src="{{ paper.previewImageUrl }}" alt="{{ paper.title }}" data-vt-name="on-paper-{{ paper.slug }}" data-vt-role="grid" {% if paper.imageWidth and paper.imageHeight %}width="{{ paper.imageWidth }}" height="{{ paper.imageHeight }}"{% endif %}>
+              </a>
+            {% endif %}
+            <h2 class="item-title">
+              <a href="/on-paper/{{ paper.slug }}/">{{ paper.title }}</a>
+            </h2>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
   {% endif %}
 </article>

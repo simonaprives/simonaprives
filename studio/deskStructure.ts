@@ -1,4 +1,3 @@
-import {structureTool, StructureBuilder} from 'sanity/structure'
 import { DocumentIcon, CogIcon, ImagesIcon, VideoIcon, HomeIcon, MarkerIcon } from '@sanity/icons'
 import {orderableDocumentListDeskItem} from '@sanity/orderable-document-list'
 
@@ -30,30 +29,28 @@ export default function deskStructure(S: any, context: any) {
         .icon(DocumentIcon)
         .schemaType('biolinks')
         .child(() => S.document().schemaType('biolinks').documentId('biolinks')),
-      // Drag-to-order Exhibits using the orderable-document-list plugin
       orderableDocumentListDeskItem({
         type: 'artworkExhibits',
         title: 'Exhibits',
         icon: MarkerIcon,
-        // pass S/context from the structure callback
-        S,
-        context,
-      }),
-      // Drag-to-order In Motion using the orderable-document-list plugin
-      orderableDocumentListDeskItem({
-        type: 'artworksInMotion',
-        title: 'In Motion',
-        icon: VideoIcon,
-        // pass S/context from the structure callback
         S,
         context,
       }),
       S.listItem()
-        .id('artworkOnPaper')
-        .title('On Paper')
-        .icon(ImagesIcon)
-        .schemaType('artworkOnPaper')
-        .child(() => S.document().schemaType('artworkOnPaper').documentId('artworkOnPaper')),
+        .id('artworksInMotion')
+        .title('In Motion')
+        .icon(VideoIcon)
+        .schemaType('artworksInMotion')
+        .child(() =>
+          S.document().schemaType('artworksInMotion').documentId('artworksInMotion'),
+        ),
+      orderableDocumentListDeskItem({
+        type: 'artworkOnPaper',
+        title: 'On Paper',
+        icon: ImagesIcon,
+        S,
+        context,
+      }),
       S.divider(),
       S.listItem()
         .title('Site settings')

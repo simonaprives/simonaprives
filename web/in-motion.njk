@@ -1,6 +1,6 @@
 ---
 layout: layouts/base.njk
-templateClass: tmpl-in-motion-list
+templateClass: tmpl-in-motion
 tags:
   - nav
   - topNav
@@ -10,48 +10,54 @@ permalink: in-motion/index.html
 ---
 
 <article>
-  <h1>In Motion</h1>
+  <h1>{{ inMotion.title or "In Motion" }}</h1>
 
-  {% if inMotion.length > 0 %}
-    <section class="carousel carousel--scroll-buttons carousel--scroll-markers">
-      {% for item in inMotion %}
-        <figure class="carousel__slide" data-label="{{ item.title }}">
-          {% if item.videos[0] and item.videos[0].videoUrl %}
+  {% if inMotion.description %}
+    <p>{{ inMotion.description }}</p>
+  {% endif %}
+
+  {% if inMotion.videos and inMotion.videos.length %}
+    <section class="carousel carousel--scroll-buttons carousel--scroll-markers" data-present-id="in-motion">
+      {% for item in inMotion.videos %}
+        {% if item.videoUrl %}
+          {% set videoId = item.videoUrl | replace("https://vimeo.com/", "") | replace("https://player.vimeo.com/video/", "") %}
+          <figure class="carousel__slide" data-label="{{ item.alt or item.caption or item.title or ('Slide ' + loop.index) }}">
             <div class="video-embed">
-              {% set videoId = item.videos[0].videoUrl | replace("https://vimeo.com/", "") | replace("https://player.vimeo.com/video/", "") %}
-              <iframe 
-                src="https://player.vimeo.com/video/{{ videoId }}" 
-                frameborder="0" 
-                allow="fullscreen; picture-in-picture" 
+              <iframe
+                src="https://player.vimeo.com/video/{{ videoId }}"
+                title="{{ item.alt or item.title or inMotion.title or 'In Motion' }}"
+                frameborder="0"
+                allow="fullscreen; picture-in-picture"
                 allowfullscreen
               ></iframe>
             </div>
-          {% endif %}
-          <figcaption>
-            <a href="/in-motion/{{ item.slug }}/">{{ item.title }}</a>
-          </figcaption>
-        </figure>
+            {% if item.caption or item.title %}
+              <figcaption>{{ item.caption or item.title }}</figcaption>
+            {% endif %}
+          </figure>
+        {% elif item.poster and item.poster.asset %}
+          {% set imageUrl = metadata.imageUrl(item.poster, 1200) %}
+          {% set presentUrl = metadata.imageUrl(item.poster, 2400) %}
+          <figure class="carousel__slide" data-label="{{ item.alt or item.caption or ('Slide ' + loop.index) }}">
+            <img src="{{ imageUrl }}" {% if presentUrl %}data-present-src="{{ presentUrl }}"{% endif %} alt="{{ item.alt or inMotion.title or 'In Motion' }}">
+            {% if item.caption %}
+              <figcaption>{{ item.caption }}</figcaption>
+            {% endif %}
+          </figure>
+        {% elif item.mainImage and item.mainImage.asset %}
+          {% set imageUrl = metadata.imageUrl(item.mainImage, 1200) %}
+          {% set presentUrl = metadata.imageUrl(item.mainImage, 2400) %}
+          <figure class="carousel__slide" data-label="{{ item.title or item.alt or ('Slide ' + loop.index) }}">
+            <img src="{{ imageUrl }}" {% if presentUrl %}data-present-src="{{ presentUrl }}"{% endif %} alt="{{ item.title or item.alt or inMotion.title or 'In Motion' }}">
+            {% if item.title or item.description %}
+              <figcaption>
+                {% if item.title %}<strong>{{ item.title }}</strong>{% endif %}
+                {% if item.description %}{% if item.title %} | {% endif %}{{ item.description }}{% endif %}
+              </figcaption>
+            {% endif %}
+          </figure>
+        {% endif %}
       {% endfor %}
     </section>
-    </article>
-    <article>
-      <h2>All Works In Motion</h2>
-      <ul class="exhibits-grid">
-        {% for item in inMotion %}
-          <li>
-            <div>
-              {% if item.previewImageUrl %}
-                <a href="/in-motion/{{ item.slug }}/">
-                  <img class="vt-thumb" src="{{ item.previewImageUrl }}" alt="{{ item.title }}" data-vt-name="in-motion-{{ item.slug }}" data-vt-role="grid" {% if item.imageWidth and item.imageHeight %}width="{{ item.imageWidth }}" height="{{ item.imageHeight }}"{% endif %}>
-                </a>
-              {% endif %}
-              <h2 class="item-title">
-                <a href="/in-motion/{{ item.slug }}/">{{ item.title }}</a>
-              </h2>
-            </div>
-          </li>
-        {% endfor %}
-      </ul>
   {% endif %}
-  </article>
-
+</article>

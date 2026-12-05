@@ -8,24 +8,27 @@ export default function ReadOnlyMainImage() {
   const client = useClient({apiVersion: '2023-01-01'})
   // Support multiple gallery field names: `images` (array of image/video objects),
   // `images1` (array of artwork items that may contain `mainImage`), and
-  // `videos` (in-motion gallery items that contain `mainImage` poster images).
+  // `videos` (galleryVideo items with optional poster images).
   const images = useFormValue(['images']) as any[] | undefined
   const images1 = useFormValue(['images1']) as any[] | undefined
   const videos = useFormValue(['videos']) as any[] | undefined
   const main = useFormValue(['mainImage']) as any | undefined
   const id = useFormValue(['_id']) as string | undefined
+
+  function imageFromGalleryVideo(item: any) {
+    if (!item?.poster?.asset) return undefined
+    return {...item.poster, alt: item.alt || item.poster.alt}
+  }
+
   // Prefer the first real image in `images` (skip galleryVideo items unless they
-  // have a poster). Fall back to nested mainImage on on-paper / in-motion items.
+  // have a poster). Fall back to nested mainImage on on-paper items, or video posters.
   let first: any | undefined
   if (images && images.length > 0) {
     for (const item of images) {
       if (!item) continue
       if (item._type === 'galleryVideo') {
-        if (item.poster?.asset) {
-          // Poster has no own alt — reuse the video item's alt
-          first = {...item.poster, alt: item.alt || item.poster.alt}
-          break
-        }
+        first = imageFromGalleryVideo(item)
+        if (first) break
         continue
       }
       if (item.asset) {
@@ -39,8 +42,11 @@ export default function ReadOnlyMainImage() {
     first = item && item.mainImage ? item.mainImage : undefined
   }
   if (!first && videos && videos.length > 0) {
-    const item = videos[0]
-    first = item && item.mainImage ? item.mainImage : undefined
+    for (const item of videos) {
+      if (!item) continue
+      first = imageFromGalleryVideo(item) || (item.mainImage?.asset ? item.mainImage : undefined)
+      if (first) break
+    }
   }
   const prevRef = useRef<string | undefined>(undefined)
 

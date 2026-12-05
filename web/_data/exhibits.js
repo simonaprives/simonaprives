@@ -21,10 +21,6 @@ module.exports = async function() {
       alt,
       caption,
       poster
-    },
-    relatedInMotion->{
-      title,
-      "slug": slug.current
     }
   }`
 

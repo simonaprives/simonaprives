@@ -1,15 +1,15 @@
 const groq = require('groq')
 const client = require('../utils/sanityClient')
-const imageUrlBuilder = require('@sanity/image-url')
-
-const builder = imageUrlBuilder(client)
+const { workImageUrls } = require('../utils/workImage')
 
 module.exports = async function() {
-  const query = groq`*[_type == "artworkOnPaper"][0]{
+  const query = groq`*[_type == "artworkOnPaper"] | order(orderRank) {
     title,
     "slug": slug.current,
     description,
     mainImage,
+    "imageWidth": mainImage.asset->metadata.dimensions.width,
+    "imageHeight": mainImage.asset->metadata.dimensions.height,
     images1[]{
       title,
       mainImage,
@@ -18,17 +18,7 @@ module.exports = async function() {
     }
   }`
 
-  const doc = await client.fetch(query).catch(err => { console.error(err); return null })
-  if (!doc) return {}
+  const docs = await client.fetch(query).catch(err => { console.error(err); return [] })
 
-  let previewImageUrl = null
-  if (doc.mainImage) {
-    try {
-      previewImageUrl = builder.image(doc.mainImage).width(800).url()
-    } catch (err) {
-      previewImageUrl = null
-    }
-  }
-
-  return Object.assign({}, doc, { previewImageUrl })
+  return docs.map(doc => Object.assign({}, doc, workImageUrls(doc.mainImage)))
 }

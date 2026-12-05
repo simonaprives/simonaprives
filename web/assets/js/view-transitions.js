@@ -1,6 +1,6 @@
 (function () {
   var NAME = "work-image";
-  var LIST_PATHS = { "/": true, "/exhibits": true, "/in-motion": true };
+  var LIST_PATHS = { "/": true, "/exhibits": true, "/in-motion": true, "/on-paper": true };
   var PAIR_KEY = "vt-pair";
   var clickedImg = null;
 

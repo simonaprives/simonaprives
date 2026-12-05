@@ -1,7 +1,6 @@
-import {defineField, defineType} from 'sanity'
+import {defineArrayMember, defineField, defineType} from 'sanity'
 import ReadOnlyMainImage from '../components/ReadOnlyMainImage'
-import { ImagesIcon } from '@sanity/icons'
-import {orderRankField, orderRankOrdering} from '@sanity/orderable-document-list'
+import {VideoIcon} from '@sanity/icons'
 
 export default defineType({
   name: 'artworksInMotion',
@@ -10,12 +9,10 @@ export default defineType({
   groups: [
     {
       name: 'gallery',
-      title: 'Gallery'
-    }
+      title: 'Gallery',
+    },
   ],
   fields: [
-    // Add the orderRank field required by the orderable-document-list plugin
-    orderRankField({ type: 'artworkExhibits' }),
     defineField({
       name: 'title',
       title: 'Title',
@@ -26,19 +23,9 @@ export default defineType({
       title: 'Main image',
       type: 'mainImage',
       readOnly: true,
-      hidden: false,
       description:
-        'Read-only. This reflects the first video thumbnail in the Gallery — edit the Gallery to change the main image.',
+        'Read-only. This reflects the first video poster in the Gallery — edit the Gallery to change it.',
       components: {input: ReadOnlyMainImage},
-    }),
-    defineField({
-      name: 'slug',
-      title: 'Slug',
-      type: 'slug',
-      options: {
-        source: 'title',
-        maxLength: 96,
-      },
     }),
     defineField({
       name: 'description',
@@ -49,32 +36,28 @@ export default defineType({
       name: 'videos',
       title: 'Gallery',
       group: 'gallery',
-      icon: ImagesIcon,
+      icon: VideoIcon,
       type: 'array',
       of: [
-        {
-          type: 'artworkInMotionItem',
-          title: 'Video'
-        }
-      ]
+        defineArrayMember({
+          type: 'galleryVideo',
+          title: 'Video',
+          icon: VideoIcon,
+        }),
+      ],
     }),
   ],
-
   preview: {
     select: {
       title: 'title',
-      slug: 'slug',
       media: 'mainImage',
     },
-    prepare({title = 'No title', slug = {}, media}: any) {
-      const path = `/${slug?.current || ''}`
+    prepare({title = 'In Motion', media}: any) {
       return {
         title,
         media,
-        subtitle: path,
+        subtitle: '/in-motion/',
       }
     },
   },
-  // Optional: make the plugin's ordering available to other desks or queries
-  orderings: [orderRankOrdering],
 })

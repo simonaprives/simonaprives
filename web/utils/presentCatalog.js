@@ -41,7 +41,7 @@ function exhibitGallery(doc) {
 }
 
 function onPaperGallery(doc) {
-  if (!doc) return null;
+  if (!doc || !doc.slug) return null;
   var slides = [];
   (doc.images1 || []).forEach(function (artwork, index) {
     var slide = imageSlide(
@@ -52,37 +52,37 @@ function onPaperGallery(doc) {
   });
   if (!slides.length) return null;
   return {
-    id: "on-paper",
-    title: doc.title || "On Paper",
+    id: "on-paper/" + doc.slug,
+    title: doc.title || doc.slug,
     kind: "image",
-    href: "/on-paper/",
+    href: "/on-paper/" + doc.slug + "/",
     slides: slides,
   };
 }
 
 function motionGallery(doc) {
-  if (!doc || !doc.slug) return null;
+  if (!doc) return null;
   var slides = [];
-  var hasVideo = false;
-  var hero = imageSlide(doc.mainImage, doc.title);
-  if (hero) slides.push(hero);
   (doc.videos || []).forEach(function (video, index) {
     var id = vimeoId(video && video.videoUrl);
-    var label = (video && video.title) || "Slide " + (index + 1);
+    var label =
+      (video && (video.alt || video.caption || video.title)) || "Slide " + (index + 1);
     if (id) {
-      hasVideo = true;
       slides.push({ type: "video", vimeoId: id, label: label });
       return;
     }
-    var slide = imageSlide(video && video.mainImage, label);
+    var slide = imageSlide(
+      (video && (video.poster || video.mainImage)) || null,
+      label
+    );
     if (slide) slides.push(slide);
   });
   if (!slides.length) return null;
   return {
-    id: "in-motion/" + doc.slug,
-    title: doc.title || doc.slug,
-    kind: hasVideo ? "video" : "image",
-    href: "/in-motion/" + doc.slug + "/",
+    id: "in-motion",
+    title: doc.title || "In Motion",
+    kind: "video",
+    href: "/in-motion/",
     slides: slides,
   };
 }
@@ -93,12 +93,12 @@ function buildPresentCatalog(exhibits, inMotion, onPaper) {
     var gallery = exhibitGallery(doc);
     if (gallery) galleries.push(gallery);
   });
-  var paper = onPaperGallery(onPaper);
-  if (paper) galleries.push(paper);
-  (inMotion || []).forEach(function (doc) {
-    var gallery = motionGallery(doc);
-    if (gallery) galleries.push(gallery);
+  (Array.isArray(onPaper) ? onPaper : onPaper ? [onPaper] : []).forEach(function (doc) {
+    var paper = onPaperGallery(doc);
+    if (paper) galleries.push(paper);
   });
+  var motion = motionGallery(Array.isArray(inMotion) ? inMotion[0] : inMotion);
+  if (motion) galleries.push(motion);
   return JSON.stringify({ galleries: galleries });
 }
 

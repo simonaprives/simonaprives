@@ -1,0 +1,101 @@
+---
+pagination:
+  data: onPaper
+  size: 1
+  alias: paper
+permalink: "on-paper/{{ paper.slug }}/"
+layout: layouts/base.njk
+templateClass: tmpl-on-paper-item
+---
+
+{% if paper.previewImageUrl %}
+<link rel="preload" as="image" href="{{ paper.previewImageUrl }}">
+{% endif %}
+{% if paper.fullImageUrl %}
+<link rel="preload" as="image" href="{{ paper.fullImageUrl }}">
+{% endif %}
+
+<article>
+  <h1>{{ paper.title }}</h1>
+
+  {% if paper.description %}
+    <p>{{ paper.description }}</p>
+  {% endif %}
+
+  {% if paper.images1 and paper.images1.length %}
+    <section class="carousel carousel--scroll-buttons carousel--scroll-markers" data-present-id="on-paper/{{ paper.slug }}">
+      {% for artwork in paper.images1 %}
+        {% if artwork.mainImage and artwork.mainImage.asset %}
+          {% set isMain = paper.mainImage and paper.mainImage.asset and artwork.mainImage.asset._ref == paper.mainImage.asset._ref %}
+          <figure class="carousel__slide" data-label="{{ artwork.title or ('Slide ' + loop.index) }}">
+            {% if isMain and paper.previewImageUrl %}
+              <img
+                class="vt-thumb vt-thumb--hero"
+                src="{{ paper.fullImageUrl or paper.previewImageUrl }}"
+                data-preview-src="{{ paper.previewImageUrl }}"
+                {% if paper.presentImageUrl %}data-present-src="{{ paper.presentImageUrl }}"{% endif %}
+                {% if paper.fullImageUrl %}data-full-src="{{ paper.fullImageUrl }}"{% endif %}
+                alt="{{ artwork.title or paper.title }}"
+                data-vt-name="on-paper-{{ paper.slug }}"
+                data-vt-role="hero"
+                {% if paper.imageWidth and paper.imageHeight %}width="{{ paper.imageWidth }}" height="{{ paper.imageHeight }}"{% endif %}
+              >
+            {% else %}
+              {% set imageUrl = metadata.imageUrl(artwork.mainImage, 1200) %}
+              {% set presentUrl = metadata.imageUrl(artwork.mainImage, 2400) %}
+              <img src="{{ imageUrl }}" {% if presentUrl %}data-present-src="{{ presentUrl }}"{% endif %} alt="{{ artwork.title or paper.title }}">
+            {% endif %}
+            {% if artwork.title or artwork.dimensions or artwork.description %}
+              <figcaption>
+                {% if artwork.title %}<strong>{{ artwork.title }}</strong>{% endif %}
+                {% if artwork.dimensions %} | {{ artwork.dimensions }}{% endif %}
+                {% if artwork.description %} | {{ artwork.description }}{% endif %}
+              </figcaption>
+            {% endif %}
+          </figure>
+        {% endif %}
+      {% endfor %}
+    </section>
+  {% elif paper.previewImageUrl %}
+    <section class="carousel carousel--scroll-buttons carousel--scroll-markers" data-present-id="on-paper/{{ paper.slug }}">
+      <figure class="carousel__slide" data-label="{{ paper.title }}">
+        <img
+          class="vt-thumb vt-thumb--hero"
+          src="{{ paper.fullImageUrl or paper.previewImageUrl }}"
+          data-preview-src="{{ paper.previewImageUrl }}"
+          {% if paper.presentImageUrl %}data-present-src="{{ paper.presentImageUrl }}"{% endif %}
+          {% if paper.fullImageUrl %}data-full-src="{{ paper.fullImageUrl }}"{% endif %}
+          alt="{{ paper.title }}"
+          data-vt-name="on-paper-{{ paper.slug }}"
+          data-vt-role="hero"
+          {% if paper.imageWidth and paper.imageHeight %}width="{{ paper.imageWidth }}" height="{{ paper.imageHeight }}"{% endif %}
+        >
+      </figure>
+    </section>
+  {% endif %}
+</article>
+
+<article>
+  <h2>More On Paper</h2>
+
+  {% if onPaper.length > 0 %}
+    <ul class="exhibits-grid">
+      {% for paperItem in onPaper %}
+        {% if paperItem.slug != paper.slug %}
+        <li>
+          <div>
+            {% if paperItem.previewImageUrl %}
+              <a href="/on-paper/{{ paperItem.slug }}/">
+                <img class="vt-thumb" src="{{ paperItem.previewImageUrl }}" alt="{{ paperItem.title }}" data-vt-name="on-paper-{{ paperItem.slug }}" data-vt-role="grid" {% if paperItem.imageWidth and paperItem.imageHeight %}width="{{ paperItem.imageWidth }}" height="{{ paperItem.imageHeight }}"{% endif %}>
+              </a>
+            {% endif %}
+            <h2 class="item-title">
+              <a href="/on-paper/{{ paperItem.slug }}/">{{ paperItem.title }}</a>
+            </h2>
+          </div>
+        </li>
+        {% endif %}
+      {% endfor %}
+    </ul>
+  {% endif %}
+</article>
