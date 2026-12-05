@@ -1120,9 +1120,9 @@
 @layer components {
   /* Thumbnail grids (exhibits, in-motion, etc.) */
   ul.exhibits-grid {
-    display: grid !important;
-    /* Fill the row; wrap to 2+ cols when ~260px each fits */
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    display: flex !important;
+    flex-wrap: wrap;
+    justify-content: start;
     list-style: none;
     gap: 2rem;
     margin: 0;
@@ -1130,7 +1130,11 @@
   }
   ul.exhibits-grid li {
     list-style: none;
-    min-width: 0;
+    /* Grow to fill the row, but stay between a small floor and the wide-screen cap.
+       A fixed max in minmax() would wrap at the cap instead of shrinking. */
+    flex: 1 1 11rem;
+    min-inline-size: min(100%, 11rem);
+    max-inline-size: 36rem;
   }
   ul.exhibits-grid li img {
     width: 100%;
