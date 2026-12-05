@@ -493,7 +493,7 @@
   .mobile-menu__nav {
     display: flex;
     flex-direction: column;
-    gap: 3rem;
+    gap: 2rem;
     flex: 1;
     font-size: larger;
   }
