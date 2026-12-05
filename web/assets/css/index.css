@@ -377,6 +377,7 @@
   }
   img.logo {
     height: 1.2em;
+    width: auto;
     /* mix-blend-mode: multiply; */
   }
 
@@ -647,6 +648,7 @@
     /* Break out of main's horizontal padding without using 100vw */
     margin-inline: -2rem;
     width: calc(100% + 4rem);
+    height: 100vh;
     height: 100svh;
     overflow: hidden;
 

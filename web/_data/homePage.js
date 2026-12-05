@@ -18,7 +18,7 @@ module.exports = async function() {
   let posterImageUrl = null
   if (doc.mainImage) {
     try {
-      posterImageUrl = builder.image(doc.mainImage).width(1920).url()
+      posterImageUrl = builder.image(doc.mainImage).width(1920).auto("format").url()
     } catch (err) {
       posterImageUrl = null
     }

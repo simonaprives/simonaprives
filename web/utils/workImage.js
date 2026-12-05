@@ -5,9 +5,9 @@ const builder = imageUrlBuilder(client);
 
 function urls(image) {
   return {
-    previewImageUrl: builder.image(image).width(800).url(),
-    fullImageUrl: builder.image(image).width(1200).url(),
-    presentImageUrl: builder.image(image).width(2400).url(),
+    previewImageUrl: builder.image(image).width(800).auto("format").url(),
+    fullImageUrl: builder.image(image).width(1200).auto("format").url(),
+    presentImageUrl: builder.image(image).width(2400).auto("format").url(),
   };
 }
 

@@ -12,7 +12,7 @@ function generatePost (post) {
   let previewImageUrl = null
   if (post && post.mainImage) {
     try {
-      previewImageUrl = builder.image(post.mainImage).width(1200).url()
+      previewImageUrl = builder.image(post.mainImage).width(1200).auto("format").url()
     } catch (err) {
       previewImageUrl = null
     }

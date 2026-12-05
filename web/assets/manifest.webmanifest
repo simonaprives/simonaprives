@@ -3,6 +3,8 @@
   "short_name": "Simona Prives",
   "start_url": "/",
   "display": "browser",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
   "icons": [
     {
       "src": "/assets/images/apple-touch-icon.png",

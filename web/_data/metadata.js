@@ -17,7 +17,7 @@ module.exports =  async function() {
   function imageUrl (imageObj, width = 1200) {
     if (!imageObj) return null
     try {
-      return builder.image(imageObj).width(width).url()
+      return builder.image(imageObj).width(width).auto("format").url()
     } catch (err) {
       return null
     }

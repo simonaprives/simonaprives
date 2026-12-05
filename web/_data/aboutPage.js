@@ -24,7 +24,7 @@ module.exports = async function() {
   let mainImageCaption = null
   if (doc.mainImage) {
     try {
-      mainImageUrl = builder.image(doc.mainImage).width(1200).url()
+      mainImageUrl = builder.image(doc.mainImage).width(1200).auto("format").url()
       mainImageCaption = doc.mainImage.caption || null
     } catch (err) {
       mainImageUrl = null
