@@ -29,7 +29,7 @@
     font-family: var(--font-sans);
     font-weight: var(--font-weight-text);
     font-synthesis: none;
-    font-size: clamp(1em, 17px + 0.24vw, 1.125em);
+    font-size: clamp(1em, 18px + 0.24vw, 1.125em);
     tab-size: 2;
     hanging-punctuation: first allow-end last;
     word-break: break-word;
@@ -75,6 +75,9 @@
   b,
   strong {
     font-weight: var(--font-weight-bold);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    opacity: 0.9;
   }
   h1,
   h2 {
@@ -101,6 +104,7 @@
   dd {
     text-wrap: pretty;
     max-inline-size: 88ch;
+    opacity: 0.9;
   }
   p + p {
     margin-top: 1em;
@@ -388,6 +392,8 @@
     padding: 0;
     margin: 0 24px 0 0;
     list-style: none;
+    font-family: var(--font-sans-condensed);
+    letter-spacing: 0.06em;
   }
   .nav {
     align-items: center;
@@ -398,7 +404,7 @@
   .nav-item {
     display: inline-block;
   }
-  .nav-item a[href]:not(:hover) {
+  .nav-item a[href]:not(:hover, [aria-current="page"]) {
     text-decoration: none;
   }
   .nav a[href][aria-current="page"] {
