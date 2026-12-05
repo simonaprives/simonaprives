@@ -1,5 +1,7 @@
 import {defineField, defineType} from 'sanity'
 import {VideoIcon} from '@sanity/icons'
+import getVideoId from 'get-video-id'
+import VimeoUrlInput from '../../components/VimeoUrlInput'
 
 export default defineType({
   name: 'galleryVideo',
@@ -11,12 +13,21 @@ export default defineType({
       name: 'videoUrl',
       title: 'Video url',
       type: 'url',
-      description: 'Vimeo URL, e.g. https://vimeo.com/661763692',
+      description: 'Paste a Vimeo URL — a preview appears when the ID is valid.',
+      components: {input: VimeoUrlInput},
       validation: (Rule) =>
-        Rule.required().uri({
-          allowRelative: false,
-          scheme: ['https', 'http'],
-        }),
+        Rule.required()
+          .uri({
+            allowRelative: false,
+            scheme: ['https', 'http'],
+          })
+          .custom((value) => {
+            if (!value) return true
+            const {id, service} = getVideoId(value)
+            return id && service === 'vimeo'
+              ? true
+              : 'Use a Vimeo URL like https://vimeo.com/661763692'
+          }),
     }),
     defineField({
       name: 'caption',
@@ -28,7 +39,8 @@ export default defineType({
       name: 'alt',
       title: 'Alternative text',
       type: 'string',
-      description: `Important for SEO and accessibility. Avoid special characters like " ' < >.`,
+      description:
+        'Describe the video or poster for screen readers and SEO. Be specific and concise. Avoid starting with "Video of". Do not use quotation marks or angle brackets. Use AI Assist after adding a poster when helpful.',
       validation: (Rule) =>
         Rule.required().custom((value) => {
           if (!value) return 'You have to fill out the alternative text.'

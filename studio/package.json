@@ -16,6 +16,7 @@
   ],
   "dependencies": {
     "@portabletext/editor": "^2.20.0",
+    "@sanity/assist": "^6.3.2",
     "@sanity/dashboard": "^6.0.24",
     "@sanity/icons": "^3.7.4",
     "@sanity/orderable-document-list": "^1.4.0",

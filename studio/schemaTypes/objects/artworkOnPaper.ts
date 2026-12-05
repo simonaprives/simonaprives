@@ -1,47 +1,48 @@
-import { SparkleIcon } from '@sanity/icons'
+import {defineField, defineType} from 'sanity'
+import {SparkleIcon} from '@sanity/icons'
 
-export default {
-  // Object type used inside the On Paper document
+export default defineType({
   name: 'artworkOnPaperItem',
   type: 'object',
   title: 'Artwork On Paper (item)',
   icon: SparkleIcon,
   fields: [
-    {
+    defineField({
       name: 'title',
       title: 'Title',
-      type: 'string'
-    },
-    {
+      type: 'string',
+    }),
+    defineField({
       name: 'mainImage',
       title: 'Image',
       type: 'mainImage',
-      options: { hotspot: true }
-    },
-    {
+      options: {hotspot: true},
+    }),
+    defineField({
       name: 'description',
       title: 'Description',
-      type: 'text'
-    },
-    {
+      type: 'text',
+      rows: 3,
+    }),
+    defineField({
       name: 'dimensions',
       title: 'Dimensions',
-      type: 'string'
-    }
+      type: 'string',
+    }),
   ],
   preview: {
     select: {
       title: 'title',
       subtitle: 'dimensions',
-      media: 'mainImage'
+      media: 'mainImage',
     },
-    prepare(selection: any) {
+    prepare(selection: {title?: string; subtitle?: string; media?: unknown}) {
       const {title, subtitle, media} = selection || {}
       return {
         title: title || 'Untitled artwork',
         subtitle: subtitle || undefined,
-        media: media || undefined
+        media: media || undefined,
       }
-    }
-  }
-}
+    },
+  },
+})

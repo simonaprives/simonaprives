@@ -1,53 +1,52 @@
-export default {
+import {defineField, defineType} from 'sanity'
+
+export default defineType({
   name: 'mainImage',
   type: 'image',
   title: 'Image',
   options: {
-    hotspot: true
+    hotspot: true,
+    aiAssist: {
+      // Adds "Generate image description" on the alt field from the image asset
+      imageDescriptionField: 'alt',
+    },
   },
   fields: [
-    {
+    defineField({
       name: 'caption',
       type: 'string',
       title: 'Caption (Optional)',
-      description: 'This field is not used very often.'
-    },
-    {
+      description: 'This field is not used very often.',
+    }),
+    defineField({
       name: 'alt',
       type: 'string',
       title: 'Alternative text',
-      description: `Important for SEO and accessibility. Avoid special characters like " ' < >.`,
-      validation: (Rule: any) =>
-        Rule.required().custom((value: any) => {
-          if (!value) return 'You have to fill out the alternative text.';
-          // forbid straight and curly quotes and angle brackets which can break HTML attributes/markup
-          const badChars = /["'<>]/;
+      description:
+        'Describe the image for screen readers and SEO. Be specific and concise. Avoid starting with "Image of" or "Photo of". Do not use quotation marks or angle brackets.',
+      validation: (Rule) =>
+        Rule.required().custom((value) => {
+          if (!value) return 'You have to fill out the alternative text.'
+          const badChars = /["'<>“”‘’]/
           return badChars.test(value)
             ? 'Alt text must not contain quotation marks or angle brackets (" \' “ ” ‘ ’ < >). Please remove them.'
-            : true;
+            : true
         }),
-      options: {
-        hotspot: true
-      }
-    }
+    }),
   ],
-  // Use a simple preview: alt as title, caption as subtitle, and pass the native
-  // asset object through as media so Sanity's built-in preview renderer shows
-  // thumbnails without custom shaping.
   preview: {
     select: {
       alt: 'alt',
       caption: 'caption',
       asset: 'asset',
     },
-    prepare(selection: any) {
+    prepare(selection: {alt?: string; caption?: string; asset?: unknown}) {
       const {alt, caption, asset} = selection || {}
       return {
         title: alt || 'Image',
         subtitle: caption || undefined,
         media: asset as any,
       }
-    }
-  }
-
-}
+    },
+  },
+})

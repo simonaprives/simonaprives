@@ -1,4 +1,6 @@
 import {defineField, defineType} from 'sanity'
+import getVideoId from 'get-video-id'
+import VimeoUrlInput from '../components/VimeoUrlInput'
 
 export default defineType({
   name: 'homePage',
@@ -20,14 +22,21 @@ export default defineType({
       },
     }),
     defineField({
-     name: 'videoUrl',
-     title: 'Video url',
-     type: 'url',
-     description: 'Ensure that field includes an url like https://vimeo.com/661763692',
-     validation: (Rule) =>
+      name: 'videoUrl',
+      title: 'Video url',
+      type: 'url',
+      description: 'Paste a Vimeo URL — a preview appears when the ID is valid.',
+      components: {input: VimeoUrlInput},
+      validation: (Rule) =>
         Rule.uri({
-          allowRelative: true,
-          scheme: ['https'],
+          allowRelative: false,
+          scheme: ['https', 'http'],
+        }).custom((value) => {
+          if (!value) return true
+          const {id, service} = getVideoId(value)
+          return id && service === 'vimeo'
+            ? true
+            : 'Use a Vimeo URL like https://vimeo.com/661763692'
         }),
     }),
     defineField({

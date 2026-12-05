@@ -1,5 +1,6 @@
-import { DocumentIcon, CogIcon, ImagesIcon, VideoIcon, HomeIcon, MarkerIcon } from '@sanity/icons'
+import { DocumentIcon, CogIcon, ImagesIcon, VideoIcon, HomeIcon, MarkerIcon, SparklesIcon } from '@sanity/icons'
 import {orderableDocumentListDeskItem} from '@sanity/orderable-document-list'
+import {contextDocumentTypeName} from '@sanity/assist'
 
 export default function deskStructure(S: any, context: any) {
   return S.list()
@@ -58,6 +59,11 @@ export default function deskStructure(S: any, context: any) {
         .id('siteSettings')
         .schemaType('siteSettings')
         .child(() => S.document().schemaType('siteSettings').documentId('siteSettings')),
-      S.documentTypeListItem('post')
+      S.documentTypeListItem('post'),
+      S.divider(),
+      S.listItem()
+        .title('AI Context')
+        .icon(SparklesIcon)
+        .child(S.documentTypeList(contextDocumentTypeName).title('AI Context')),
     ])
 }
