@@ -9,12 +9,13 @@ layout: layouts/home.njk
   
   {% if homePage.videoUrl %}
     {% set videoId = homePage.videoUrl | replace("https://vimeo.com/", "") | replace("https://player.vimeo.com/video/", "") %}
-    <iframe 
-      class="hero-video" 
+    <iframe
+      class="hero-video"
       title="Featured film"
-      src="https://player.vimeo.com/video/{{ videoId }}?background=1&autoplay=1&loop=1&byline=0&title=0&muted=1"
-      frameborder="0" 
-      allow="autoplay; fullscreen; picture-in-picture" 
+      tabindex="-1"
+      data-src="https://player.vimeo.com/video/{{ videoId }}?background=1&autoplay=1&loop=1&byline=0&title=0&muted=1"
+      frameborder="0"
+      allow="autoplay; fullscreen; picture-in-picture"
       allowfullscreen
     ></iframe>
   {% endif %}
@@ -23,7 +24,14 @@ layout: layouts/home.njk
   (function () {
     var iframe = document.querySelector(".hero-video");
     var poster = document.querySelector(".hero-video-poster");
-    if (!iframe || !poster) return;
+    var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduceMotion) {
+      if (iframe) iframe.remove();
+      if (poster) poster.alt = "Featured film";
+      return;
+    }
+    if (!iframe || !poster || !iframe.dataset.src) return;
+    iframe.src = iframe.dataset.src;
 
     function onMessage(event) {
       if (event.origin !== "https://player.vimeo.com") return;

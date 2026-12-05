@@ -687,6 +687,12 @@
     visibility: hidden;
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    .hero-video {
+      display: none;
+    }
+  }
+
   .hero-video {
     z-index: 1;
     background: #000;
