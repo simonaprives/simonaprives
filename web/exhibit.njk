@@ -109,9 +109,9 @@ templateClass: tmpl-exhibit
                 <img class="vt-thumb" src="{{ exhibitItem.previewImageUrl }}" alt="{{ exhibitItem.title }}" data-vt-name="exhibit-{{ exhibitItem.slug }}" data-vt-role="grid" {% if exhibitItem.imageWidth and exhibitItem.imageHeight %}width="{{ exhibitItem.imageWidth }}" height="{{ exhibitItem.imageHeight }}"{% endif %}>
               </a>
             {% endif %}
-            <h2 class="item-title">
+            <h3 class="item-title">
               <a href="/exhibits/{{ exhibitItem.slug }}/">{{ exhibitItem.title }}</a>
-            </h2>
+            </h3>
           </div>
         </li>
         {% endif %}

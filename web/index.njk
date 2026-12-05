@@ -57,9 +57,9 @@ layout: layouts/home.njk
                 <img class="vt-thumb" src="{{ exhibit.previewImageUrl }}" alt="{{ exhibit.title }}" data-vt-name="exhibit-{{ exhibit.slug }}" data-vt-role="grid" {% if exhibit.imageWidth and exhibit.imageHeight %}width="{{ exhibit.imageWidth }}" height="{{ exhibit.imageHeight }}"{% endif %}>
               </a>
             {% endif %}
-            <h2 class="item-title">
+            <h3 class="item-title">
               <a href="/exhibits/{{ exhibit.slug }}/">{{ exhibit.title }}</a>
-            </h2>
+            </h3>
           </div>
         </li>{% endfor %}
     </ul>

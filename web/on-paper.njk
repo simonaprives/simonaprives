@@ -56,9 +56,9 @@ permalink: on-paper/index.html
                 <img class="vt-thumb" src="{{ paper.previewImageUrl }}" alt="{{ paper.title }}" data-vt-name="on-paper-{{ paper.slug }}" data-vt-role="grid" {% if paper.imageWidth and paper.imageHeight %}width="{{ paper.imageWidth }}" height="{{ paper.imageHeight }}"{% endif %}>
               </a>
             {% endif %}
-            <h2 class="item-title">
+            <h3 class="item-title">
               <a href="/on-paper/{{ paper.slug }}/">{{ paper.title }}</a>
-            </h2>
+            </h3>
           </div>
         </li>
       {% endfor %}

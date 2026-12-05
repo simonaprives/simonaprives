@@ -89,9 +89,9 @@ templateClass: tmpl-on-paper-item
                 <img class="vt-thumb" src="{{ paperItem.previewImageUrl }}" alt="{{ paperItem.title }}" data-vt-name="on-paper-{{ paperItem.slug }}" data-vt-role="grid" {% if paperItem.imageWidth and paperItem.imageHeight %}width="{{ paperItem.imageWidth }}" height="{{ paperItem.imageHeight }}"{% endif %}>
               </a>
             {% endif %}
-            <h2 class="item-title">
+            <h3 class="item-title">
               <a href="/on-paper/{{ paperItem.slug }}/">{{ paperItem.title }}</a>
-            </h2>
+            </h3>
           </div>
         </li>
         {% endif %}
