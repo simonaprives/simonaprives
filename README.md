@@ -54,32 +54,32 @@ Then open http://localhost:8080 in your browser. Eleventy will watch source file
 
 ## Node version
 
-This project requires Node.js v20.19.0 (Sanity recommends this version). A `.nvmrc` file has been added to the repo root to pin the Node version.
+This project requires Node.js v20.20.2. Sanity Studio rejects 20.19.0 and needs >=20.19.1. A `.nvmrc` file has been added to the repo root to pin the Node version.
 
 Recommended ways to use the correct Node version:
 
 - nvm (Node Version Manager):
 
 ```bash
-nvm install 20.19.0
-nvm use 20.19.0     # reads .nvmrc when run from the project root
-nvm alias default 20.19.0
+nvm install 20.20.2
+nvm use 20.20.2     # reads .nvmrc when run from the project root
+nvm alias default 20.20.2
 ```
 
 - Volta (fast, per-user toolchain):
 
 ```bash
 curl https://get.volta.sh | bash
-volta install node@20.19.0
+volta install node@20.20.2
 ```
 
-- asdf (if you use it): add `nodejs 20.19.0` to your `tool-versions`.
+- asdf (if you use it): add `nodejs 20.20.2` to your `tool-versions`.
 
 You can also add an `engines` field to `package.json` to document the requirement:
 
 ```json
 "engines": {
-  "node": "20.19.0"
+  "node": "20.20.2"
 }
 ```
 

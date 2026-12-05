@@ -22,6 +22,7 @@ import education from './objects/education'
 import artworkExhibit from './objects/artworkExhibit'
 import artworkOnPaper from './objects/artworkOnPaper'
 import artworkInMotionItem from './objects/artworkInMotionItem'
+import galleryVideo from './objects/galleryVideo'
 
 
 export const schemaTypes = [
@@ -48,4 +49,5 @@ export const schemaTypes = [
     artworkExhibit,
     artworkOnPaper,
     artworkInMotionItem,
+    galleryVideo,
 ]

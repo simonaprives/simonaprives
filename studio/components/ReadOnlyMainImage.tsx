@@ -6,7 +6,7 @@ import {useFormValue, useClient} from 'sanity'
 // patching the document when the first image changes.
 export default function ReadOnlyMainImage() {
   const client = useClient({apiVersion: '2023-01-01'})
-  // Support multiple gallery field names: `images` (array of image objects),
+  // Support multiple gallery field names: `images` (array of image/video objects),
   // `images1` (array of artwork items that may contain `mainImage`), and
   // `videos` (in-motion gallery items that contain `mainImage` poster images).
   const images = useFormValue(['images']) as any[] | undefined
@@ -14,9 +14,26 @@ export default function ReadOnlyMainImage() {
   const videos = useFormValue(['videos']) as any[] | undefined
   const main = useFormValue(['mainImage']) as any | undefined
   const id = useFormValue(['_id']) as string | undefined
-  // Determine the first image: prefer `images` array items (image objects),
-  // otherwise try `images1[0].mainImage` or `videos[0].mainImage` for item arrays.
-  let first = images && images.length > 0 ? images[0] : undefined
+  // Prefer the first real image in `images` (skip galleryVideo items unless they
+  // have a poster). Fall back to nested mainImage on on-paper / in-motion items.
+  let first: any | undefined
+  if (images && images.length > 0) {
+    for (const item of images) {
+      if (!item) continue
+      if (item._type === 'galleryVideo') {
+        if (item.poster?.asset) {
+          // Poster has no own alt — reuse the video item's alt
+          first = {...item.poster, alt: item.alt || item.poster.alt}
+          break
+        }
+        continue
+      }
+      if (item.asset) {
+        first = item
+        break
+      }
+    }
+  }
   if (!first && images1 && images1.length > 0) {
     const item = images1[0]
     first = item && item.mainImage ? item.mainImage : undefined

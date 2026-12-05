@@ -15,20 +15,26 @@ function imageSlide(image, label) {
 function exhibitGallery(doc) {
   if (!doc || !doc.slug) return null;
   var slides = [];
-  var mainRef = doc.mainImage && doc.mainImage.asset && doc.mainImage.asset._ref;
-  var hero = imageSlide(doc.mainImage, doc.title);
-  if (hero) slides.push(hero);
-  (doc.images || []).forEach(function (image, index) {
-    if (!image || !image.asset) return;
-    if (mainRef && image.asset._ref === mainRef) return;
-    var slide = imageSlide(image, image.alt || image.caption || "Slide " + (index + 1));
+  var hasVideo = false;
+  (doc.images || []).forEach(function (item, index) {
+    if (!item) return;
+    var label = item.alt || item.caption || "Slide " + (index + 1);
+    if (item._type === "galleryVideo") {
+      var id = vimeoId(item.videoUrl);
+      if (id) {
+        hasVideo = true;
+        slides.push({ type: "video", vimeoId: id, label: label });
+      }
+      return;
+    }
+    var slide = imageSlide(item, label);
     if (slide) slides.push(slide);
   });
   if (!slides.length) return null;
   return {
     id: "exhibits/" + doc.slug,
     title: doc.title || doc.slug,
-    kind: "image",
+    kind: hasVideo ? "video" : "image",
     href: "/exhibits/" + doc.slug + "/",
     slides: slides,
   };

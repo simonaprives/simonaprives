@@ -25,42 +25,71 @@ templateClass: tmpl-exhibit
     {% if exhibit.location %}{{ exhibit.location }}{% endif %}
     {% if exhibit.description %} | {{ exhibit.description }} {% endif %}
     {% if exhibit.photoCredit %} | Photography: {{ exhibit.photoCredit }}{% endif %}
-    {% if exhibit.relatedInMotion and exhibit.relatedInMotion.slug %} | Video link: <a href="/in-motion/{{ exhibit.relatedInMotion.slug }}/">{{ exhibit.relatedInMotion.title }}</a></p>{% endif %}
+    {% if exhibit.relatedInMotion and exhibit.relatedInMotion.slug %} | Video link: <a href="/in-motion/{{ exhibit.relatedInMotion.slug }}/">{{ exhibit.relatedInMotion.title }}</a>{% endif %}
   </p>
   {% endif %}
 
-  {% if exhibit.images or exhibit.previewImageUrl %}
+  {% if exhibit.images and exhibit.images.length %}
     <section class="carousel carousel--scroll-buttons carousel--scroll-markers" data-present-id="exhibits/{{ exhibit.slug }}">
-      {% if exhibit.previewImageUrl %}
-        <figure class="carousel__slide" data-label="{{ exhibit.title }}">
-          <img
-            class="vt-thumb vt-thumb--hero"
-            src="{{ exhibit.fullImageUrl or exhibit.previewImageUrl }}"
-            data-preview-src="{{ exhibit.previewImageUrl }}"
-            {% if exhibit.presentImageUrl %}data-present-src="{{ exhibit.presentImageUrl }}"{% endif %}
-            {% if exhibit.fullImageUrl %}data-full-src="{{ exhibit.fullImageUrl }}"{% endif %}
-            alt="{{ exhibit.title }}"
-            data-vt-name="exhibit-{{ exhibit.slug }}"
-            data-vt-role="hero"
-            {% if exhibit.imageWidth and exhibit.imageHeight %}width="{{ exhibit.imageWidth }}" height="{{ exhibit.imageHeight }}"{% endif %}
-          >
-        </figure>
-      {% endif %}
-      {% for image in exhibit.images %}
-        {% set skipMain = exhibit.mainImage and image.asset and exhibit.mainImage.asset and image.asset._ref == exhibit.mainImage.asset._ref %}
-        {% if image.asset and not skipMain %}
-          {% set imageUrl = metadata.imageUrl(image, 1200) %}
-          {% set presentUrl = metadata.imageUrl(image, 2400) %}
-          <figure class="carousel__slide" data-label="Slide {{ loop.index }}">
-            <img src="{{ imageUrl }}" {% if presentUrl %}data-present-src="{{ presentUrl }}"{% endif %} alt="{{ image.alt or exhibit.title }}">
-            {% if image.caption %}
-              <figcaption>{{ image.caption }}</figcaption>
+      {% for item in exhibit.images %}
+        {% if item._type == 'galleryVideo' and item.videoUrl %}
+          {% set videoId = item.videoUrl | replace("https://vimeo.com/", "") | replace("https://player.vimeo.com/video/", "") %}
+          <figure class="carousel__slide" data-label="{{ item.alt or item.caption or ('Slide ' + loop.index) }}">
+            <div class="video-embed">
+              <iframe
+                src="https://player.vimeo.com/video/{{ videoId }}"
+                title="{{ item.alt or exhibit.title }}"
+                frameborder="0"
+                allow="fullscreen; picture-in-picture"
+                allowfullscreen
+              ></iframe>
+            </div>
+            {% if item.caption %}
+              <figcaption>{{ item.caption }}</figcaption>
             {% endif %}
           </figure>
-        {% elif image.asset and skipMain and image.caption and exhibit.previewImageUrl %}
-          {# Caption for main image lives on the hero slide above; skip duplicate frame #}
+        {% elif item.asset %}
+          {% set isMain = exhibit.mainImage and exhibit.mainImage.asset and item.asset._ref == exhibit.mainImage.asset._ref %}
+          <figure class="carousel__slide" data-label="{{ item.alt or item.caption or ('Slide ' + loop.index) }}">
+            {% if isMain and exhibit.previewImageUrl %}
+              <img
+                class="vt-thumb vt-thumb--hero"
+                src="{{ exhibit.fullImageUrl or exhibit.previewImageUrl }}"
+                data-preview-src="{{ exhibit.previewImageUrl }}"
+                {% if exhibit.presentImageUrl %}data-present-src="{{ exhibit.presentImageUrl }}"{% endif %}
+                {% if exhibit.fullImageUrl %}data-full-src="{{ exhibit.fullImageUrl }}"{% endif %}
+                alt="{{ item.alt or exhibit.title }}"
+                data-vt-name="exhibit-{{ exhibit.slug }}"
+                data-vt-role="hero"
+                {% if exhibit.imageWidth and exhibit.imageHeight %}width="{{ exhibit.imageWidth }}" height="{{ exhibit.imageHeight }}"{% endif %}
+              >
+            {% else %}
+              {% set imageUrl = metadata.imageUrl(item, 1200) %}
+              {% set presentUrl = metadata.imageUrl(item, 2400) %}
+              <img src="{{ imageUrl }}" {% if presentUrl %}data-present-src="{{ presentUrl }}"{% endif %} alt="{{ item.alt or exhibit.title }}">
+            {% endif %}
+            {% if item.caption %}
+              <figcaption>{{ item.caption }}</figcaption>
+            {% endif %}
+          </figure>
         {% endif %}
       {% endfor %}
+    </section>
+  {% elif exhibit.previewImageUrl %}
+    <section class="carousel carousel--scroll-buttons carousel--scroll-markers" data-present-id="exhibits/{{ exhibit.slug }}">
+      <figure class="carousel__slide" data-label="{{ exhibit.title }}">
+        <img
+          class="vt-thumb vt-thumb--hero"
+          src="{{ exhibit.fullImageUrl or exhibit.previewImageUrl }}"
+          data-preview-src="{{ exhibit.previewImageUrl }}"
+          {% if exhibit.presentImageUrl %}data-present-src="{{ exhibit.presentImageUrl }}"{% endif %}
+          {% if exhibit.fullImageUrl %}data-full-src="{{ exhibit.fullImageUrl }}"{% endif %}
+          alt="{{ exhibit.title }}"
+          data-vt-name="exhibit-{{ exhibit.slug }}"
+          data-vt-role="hero"
+          {% if exhibit.imageWidth and exhibit.imageHeight %}width="{{ exhibit.imageWidth }}" height="{{ exhibit.imageHeight }}"{% endif %}
+        >
+      </figure>
     </section>
   {% endif %}
 

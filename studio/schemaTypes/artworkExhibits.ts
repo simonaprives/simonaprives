@@ -1,6 +1,6 @@
-import {defineField, defineType} from 'sanity'
+import {defineArrayMember, defineField, defineType} from 'sanity'
 import ReadOnlyMainImage from '../components/ReadOnlyMainImage'
-import { ImagesIcon } from '@sanity/icons'
+import { ImagesIcon, VideoIcon } from '@sanity/icons'
 import {orderRankField, orderRankOrdering} from '@sanity/orderable-document-list'
 
 export default defineType({
@@ -27,7 +27,7 @@ export default defineType({
       type: 'mainImage',
       readOnly: true,
       description:
-        'Read-only. This reflects the first image in the Images array — edit the Images array to change the gallery main image.',
+        'Read-only. This reflects the first image in the Gallery (or a video poster) — edit the Gallery to change it.',
       components: {input: ReadOnlyMainImage},
     }),
     defineField({
@@ -75,28 +75,33 @@ export default defineType({
       icon: ImagesIcon,
       type: 'array',
       of: [
-        {
-        type: 'mainImage',
-        title: 'Image',
-        // provide an explicit preview for array items so thumbnails and labels render reliably
-        preview: {
-          select: {
-            alt: 'alt',
-            caption: 'caption',
-            assetRef: 'asset._ref',
-            imageUrl: 'asset.url',
+        defineArrayMember({
+          type: 'mainImage',
+          title: 'Image',
+          icon: ImagesIcon,
+          // provide an explicit preview for array items so thumbnails and labels render reliably
+          preview: {
+            select: {
+              alt: 'alt',
+              caption: 'caption',
+              assetRef: 'asset._ref',
+            },
+            prepare(selection: any) {
+              const {alt, caption, assetRef} = selection || {}
+              return {
+                title: alt || 'Image',
+                subtitle: caption || undefined,
+                media: assetRef ? ({asset: {_ref: assetRef}} as any) : undefined,
+              }
+            },
           },
-          prepare(selection: any) {
-            const {alt, caption, assetRef, imageUrl} = selection || {}
-            return {
-              title: alt || 'Image',
-              subtitle: caption || undefined,
-              media: assetRef ? ({asset: {_ref: assetRef}} as any) : undefined,
-            }
-          }
-        }
-        }
-      ]
+        }),
+        defineArrayMember({
+          type: 'galleryVideo',
+          title: 'Video',
+          icon: VideoIcon,
+        }),
+      ],
     }),
   ],
 

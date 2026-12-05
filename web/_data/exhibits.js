@@ -13,7 +13,15 @@ module.exports = async function() {
     mainImage,
     "imageWidth": mainImage.asset->metadata.dimensions.width,
     "imageHeight": mainImage.asset->metadata.dimensions.height,
-    images,
+    images[]{
+      _key,
+      _type,
+      ...,
+      videoUrl,
+      alt,
+      caption,
+      poster
+    },
     relatedInMotion->{
       title,
       "slug": slug.current

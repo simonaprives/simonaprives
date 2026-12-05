@@ -25,7 +25,7 @@ npm run build-web    # Web only (outputs to web/_site)
 ```
 
 ### Node Version
-**CRITICAL**: This project requires Node.js v20.19.0 (specified in root `package.json` engines field). Use `nvm use` or configure your environment accordingly.
+**CRITICAL**: This project requires Node.js v20.20.2 (specified in root `package.json` engines field). Use `nvm use` or configure your environment accordingly.
 
 ## Sanity Studio Patterns
 
