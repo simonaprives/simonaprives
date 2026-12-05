@@ -378,6 +378,10 @@
 
   /* Nav */
   .nav,
+  .mobile-nav-list {
+    text-transform: uppercase;
+  }
+  .nav,
   .nav-desktop {
     display: flex;
     gap: .5em 1.4em;
@@ -387,6 +391,9 @@
   }
   .nav {
     align-items: center;
+  }
+  .nav-desktop {
+    opacity: 0.8;
   }
   .nav-item {
     display: inline-block;
